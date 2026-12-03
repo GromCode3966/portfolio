@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="L3966 — разработка сайтов под ключ. Лендинги, интернет-магазины, корпоративные сайты.">
+<title>L3966 — разработка сайтов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── Reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+img{display:block;max-width:100%;height:auto}
+
+/* ── Variables ── */
+:root{
+  --bg:#000;
+  --bg2:#070707;
+  --bg3:#0d0d0d;
+  --surface:#14141e;
+  --accent:#a855f7;
+  --accent-dim:#7c3aed;
+  --accent-glow:#c084fc;
+  --text:#e4e4ec;
+  --text-muted:#8a8a9e;
+  --text-dim:#555566;
+  --border:#2a2a3a;
+  --divider:#1f1f25;
+  --radius:12px;
+  --radius-sm:8px;
+  --font:'Inter',system-ui,-apple-system,sans-serif;
+  --pad-mobile:16px;
+  --max-w:1200px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:active{background:var(--accent-dim)}
+
+/* ── Utilities ── */
+.container{max-width:var(--max-w);margin:0 auto;padding:0 var(--pad-mobile)}
+
+/* ── Animations ── */
+@keyframes reveal{
+  0%{opacity:0;transform:translateY(20px);filter:blur(4px)}
+  100%{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+.anim-reveal{animation:reveal .6s ease-out both}
+
+/* ── Header ── */
+.header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(0,0,0,.82);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--divider);
+}
+.header .container{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:14px;padding-bottom:14px;
+}
+.logo{
+  font-size:1.35rem;font-weight:600;letter-spacing:-.02em;
+  color:var(--text);text-decoration:none;transition:color .25s;
+  display:inline-flex;align-items:center;gap:0;
+}
+.logo .logo-accent{color:var(--accent)}
+.nav{display:flex;gap:8px;list-style:none}
+.nav a{
+  text-decoration:none;font-size:.88rem;font-weight:450;
+  padding:4px 10px;border-radius:var(--radius-sm);transition:all .2s;
+}
+.nav a.nav-accent{color:var(--accent)}
+.nav a:not(.nav-accent){color:var(--text-muted)}
+.nav a:hover,.nav a:focus-visible{
+  color:var(--text);background:var(--surface);outline:none;
+}
+.nav a.nav-accent:hover{color:var(--accent-glow)}
+
+/* ── Hero ── */
+.hero{
+  padding:120px 0 80px;
+  text-align:center;
+}
+.hero .container{position:relative;z-index:1}
+.hero-content{
+  max-width:800px;
+  margin:0 auto;
+}
+
+/* Pill — caps with purple border */
+.hero-pill{
+  display:inline-block;
+  padding:8px 20px;border-radius:999px;
+  border:1px solid rgba(168,85,247,.3);
+  background:rgba(168,85,247,.08);
+  color:#a855f7;font-size:13px;font-weight:600;
+  letter-spacing:.08em;
+  margin-bottom:24px;
+  box-shadow:0 0 24px rgba(168,85,247,.25);
+}
+
+/* Hero title — gradient from white to purple */
+.hero-title{
+  font-size:clamp(2rem,8vw,4.5rem);font-weight:700;
+  line-height:1.15;letter-spacing:-.03em;
+  margin-bottom:16px;
+  background:linear-gradient(135deg,#fff 0%,var(--accent) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+@supports not (background-clip:text){
+  .hero-title{color:var(--accent)}
+}
+
+/* Subtitle */
+.hero-desc{
+  font-size:clamp(1rem,2.5vw,1.25rem);
+  color:var(--text-muted);max-width:680px;
+  margin:0 auto 36px;line-height:1.7;
+}
+
+/* Buttons */
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 32px;border-radius:var(--radius);
+  font-size:1rem;font-weight:500;text-decoration:none;
+  cursor:pointer;border:none;transition:all .25s;
+}
+.btn-primary{
+  background:var(--accent);color:#fff;
+  box-shadow:0 0 0 1px var(--accent-dim);
+}
+.btn-primary:hover,.btn-primary:focus-visible{
+  background:var(--accent-glow);
+  box-shadow:0 0 0 1px var(--accent-glow),0 0 24px rgba(168,85,247,.35);
+  transform:translateY(-2px);
+}
+.btn-secondary{
+  background:transparent;color:var(--text);
+  border:1px solid var(--border);
+}
+.btn-secondary:hover,.btn-secondary:focus-visible{
+  background:var(--surface);border-color:var(--accent-dim);
+  color:var(--accent-glow);transform:translateY(-2px);
+}
+
+/* ── Sections common ── */
+.section{padding:100px 0}
+.section-header{
+  margin-bottom:48px;
+  text-align:center;
+}
+.section-title{
+  display:inline-block;
+  font-size:clamp(2rem,5vw,3.2rem);font-weight:800;
+  letter-spacing:-.02em;line-height:1.15;
+  position:relative;
+}
+
+/* ── Services ── */
+.section-services{
+  background:var(--bg);
+  position:relative;
+}
+.section-services::before{
+  content:'';position:absolute;inset:0;
+  background:rgba(0,0,0,.6);
+  pointer-events:none;
+}
+.section-services .container{position:relative;z-index:1}
+.services-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+}
+.service-card{
+  background:rgba(18,18,26,.85);border:1px solid var(--border);
+  border-radius:var(--radius);padding:32px 24px;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.service-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-glow),var(--accent));
+  opacity:0;transition:opacity .35s;
+}
+.service-card:hover::before{opacity:1}
+.service-card:hover{
+  border-color:var(--accent-dim);
+  transform:translateY(-4px);
+  box-shadow:0 8px 32px rgba(168,85,247,.06);
+}
+.service-icon{font-size:2rem;margin-bottom:12px}
+.service-card h3{
+  font-size:1.2rem;font-weight:550;
+  margin-bottom:10px;letter-spacing:-.01em;
+}
+.service-card p{
+  font-size:.9rem;color:var(--text-muted);line-height:1.65;
+}
+
+/* ── Works ── */
+.section-works{
+  background:var(--bg);
+}
+.section-works .section-title::after{
+  content:'';
+  position:absolute;
+  left:20%;right:20%;bottom:-6px;
+  height:3px;
+  background:var(--accent);
+  border-radius:2px;
+}
+.works-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:24px;
+}
+.work-card{
+  display:block;
+  background:rgba(18,18,26,.85);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+  transition:all .35s;position:relative;
+  text-decoration:none;color:inherit;
+}
+.work-card:hover{
+  border-color:var(--accent-dim);
+  transform:translateY(-4px);
+  box-shadow:0 12px 40px rgba(168,85,247,.08);
+}
+.work-thumb{
+  aspect-ratio:16/9;background:linear-gradient(135deg,var(--bg2),var(--surface));
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.work-thumb img{width:100%;height:100%;object-fit:cover}
+.work-thumb .placeholder{
+  width:100%;height:100%;position:absolute;inset:0;
+  opacity:.25;transition:opacity .4s;
+}
+.work-card:hover .placeholder{opacity:.45}
+.work-thumb .badge{
+  position:absolute;top:12px;right:12px;
+  padding:4px 12px;border-radius:999px;
+  background:var(--accent);color:#fff;
+  font-size:.7rem;font-weight:500;
+}
+.work-body{padding:24px;display:flex;flex-direction:column;gap:8px}
+.work-body .tech{font-size:.75rem;color:var(--accent-dim);letter-spacing:.02em}
+.work-body h3{font-size:1.1rem;font-weight:550;color:var(--text)}
+.work-body p{font-size:.85rem;color:var(--text-muted);line-height:1.6}
+
+/* ── CTA / Contact ── */
+.section-cta{
+  text-align:center;
+  padding:120px 0;
+  background:var(--bg);
+}
+.section-cta .container{
+  position:relative;
+  z-index:1;
+}
+.section-cta .section-header{
+  margin-bottom:0;
+}
+.section-cta .section-title{
+  font-size:clamp(2.2rem,5.5vw,3.6rem);
+  font-weight:800;
+}
+.cta-subtitle{
+  font-size:clamp(1.05rem,2.5vw,1.3rem);
+  color:var(--text-muted);
+  margin-bottom:48px;
+}
+.cta-buttons{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  align-items:center;
+}
+.cta-btn{
+  display:inline-block;
+  padding:20px 40px;
+  border-radius:999px;
+  font-size:clamp(1.05rem,2.5vw,1.2rem);
+  font-weight:700;
+  text-decoration:none;
+  cursor:pointer;
+  border:none;
+  transition:all .25s;
+}
+.cta-btn:hover{
+  filter:brightness(1.15);
+}
+.cta-btn-telegram{
+  background:#0088cc;
+  color:#fff;
+}
+.cta-btn-email{
+  background:#e8dcc8;
+  color:#d93025;
+}
+
+/* ── Footer ── */
+.footer{
+  text-align:center;
+  padding:24px 0;
+  border-top:1px solid var(--divider);
+}
+.footer-text{
+  font-size:.8rem;color:var(--text-muted);
+  text-align:center;margin:0;
+}
+
+/* ── Media queries ── */
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .services-grid{grid-template-columns:1fr}
+  .works-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr}
+  .section{padding:64px 0}
+  .hero{padding:100px 0 48px}
+  .section-cta{padding:80px 0}
+}
+@media(max-width:640px){
+  .hero-actions{flex-direction:column}
+  .hero-actions .btn{width:100%;justify-content:center}
+  .nav{display:none}
+  .nav-toggle{display:flex!important}
+  .nav.is-open{display:flex!important;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(0,0,0,.92);padding:12px 16px;gap:4px}
+  .nav.is-open a{display:block;padding:10px 12px}
+}
+
+/* Mobile nav toggle */
+.nav-toggle{
+  display:none;align-items:center;justify-content:center;
+  width:40px;height:40px;border:none;background:none;
+  color:var(--text);font-size:1.4rem;cursor:pointer;
+  border-radius:var(--radius-sm);transition:color .2s;
+}
+.nav-toggle:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- ═══ Header ═══ -->
+<header class="header" role="banner">
+  <div class="container">
+    <a href="#" class="logo" aria-label="L3966 на главную">L39<span class="logo-accent">66</span></a>
+    <nav role="navigation" aria-label="Основное меню">
+      <button class="nav-toggle" id="navToggle" aria-label="Меню" aria-expanded="false">☰</button>
+      <ul class="nav" id="mainNav" role="list">
+        <li role="listitem"><a href="#works">Работы</a></li>
+        <li role="listitem"><a href="#services">Разработка</a></li>
+        <li role="listitem"><a href="#cta" class="nav-accent">Написать мне</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ═══ Hero ═══ -->
+<section class="hero" id="hero" aria-label="Презентация студии">
+  <div class="container">
+    <div class="hero-content">
+      <span class="hero-pill">САЙТЫ ПОД КЛЮЧ</span>
+      <h1 class="hero-title">
+        Сайты, которые приносят заявки
+      </h1>
+      <p class="hero-desc">
+        Разработаю сайт под ключ. Без шаблонов, без «как получится» —
+        только продуманная структура, современный дизайн и конверсия.
+      </p>
+      <div class="hero-actions">
+        <a href="#cta" class="btn btn-primary">Начать проект →</a>
+        <a href="#works" class="btn btn-secondary">Смотреть работы</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Works ═══ -->
+<section class="section section-works" id="works" aria-label="Работы">
+  <div class="container">
+    <div class="section-header">
+      
+      <h2 class="section-title">Мои работы</h2>
+    </div>
+    <div class="works-grid">
+      <a href="1.html" target="_blank" class="work-card anim-reveal">
+        <div class="work-thumb">
+          <img src="ava1.jpg" alt="SmartFit">
+          <span class="badge">Лендинг</span>
+        </div>
+        <div class="work-body">
+          <span class="tech">UI/UX • HTML/CSS • JS</span>
+          <h3>SmartFit</h3>
+          <p>Одностраничный сайт для сети фитнес-клубов с записью на пробную тренировку и формой обратной связи.</p>
+        </div>
+      </a>
+      <a href="2.html" target="_blank" class="work-card anim-reveal">
+        <div class="work-thumb">
+          <img src="ava2.jpg" alt="EcoMarket">
+          <span class="badge">Интернет-магазин</span>
+        </div>
+        <div class="work-body">
+          <span class="tech">Next.js • Stripe • CMS</span>
+          <h3>EcoMarket</h3>
+          <p>Магазин кроссовок с корзиной, фильтрацией и интеграцией платежей. Каталог на 50+ позиций.</p>
+        </div>
+      </a>
+      <a href="3.html" target="_blank" class="work-card anim-reveal">
+        <div class="work-thumb">
+          <img src="ava3.jpg" alt="Graneus">
+          <span class="badge">Корпоративный</span>
+        </div>
+        <div class="work-body">
+          <span class="tech">React • Node.js • PostgreSQL</span>
+          <h3>Graneus</h3>
+          <p>Корпоративный портал для IT-компании: лента новостей, вакансии, кабинет сотрудника и админка.</p>
+        </div>
+      </a>
+      <a href="4.html" target="_blank" class="work-card anim-reveal">
+        <div class="work-thumb">
+          <img src="ava4.png" alt="Violet SPA">
+          <span class="badge">Лендинг</span>
+        </div>
+        <div class="work-body">
+          <span class="tech">UI/UX • HTML/CSS • Netlify</span>
+          <h3>Violet SPA</h3>
+          <p>Сайт для салона красоты с бронированием онлайн, портфолио работ и интеграцией с Instagram.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Services ═══ -->
+<section class="section section-services" id="services" aria-label="Услуги">
+  <div class="container">
+    <div class="section-header">
+      
+      <h2 class="section-title">Что входит в разработку</h2>
+    </div>
+    <div class="services-grid">
+      <article class="service-card anim-reveal">
+        <div class="service-icon" aria-hidden="true">🎨</div>
+        <h3>Дизайн и UX</h3>
+        <p>Адаптивные макеты в Figma с опорой на поведение пользователя. Каждая секция отвечает на вопрос «зачем она здесь».</p>
+      </article>
+      <article class="service-card anim-reveal">
+        <div class="service-icon" aria-hidden="true">⚡</div>
+        <h3>Вёрстка и разработка</h3>
+        <p>Чистый код, 90+ по Pagespeed, доступность. Без конструкторов — только ручная сборка под ваши задачи.</p>
+      </article>
+      <article class="service-card anim-reveal">
+        <div class="service-icon" aria-hidden="true">✦</div>
+        <h3>Поддержка и SEO</h3>
+        <p>Базовая оптимизация, аналитика, помощь с хостингом и доменом. Сайт не брошен после запуска.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA / Contact ═══ -->
+<section class="section section-cta" id="cta" aria-label="Начать проект">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Написать мне</h2>
+    </div>
+    <p class="cta-subtitle">Расскажите о задаче прямо сейчас, и мы обсудим ваш проект</p>
+    <div class="cta-buttons">
+      <a href="https://t.me/l_3966" class="cta-btn cta-btn-telegram" target="_blank" rel="noopener">
+        Написать в Telegram
+      </a>
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=L3966.Site@gmail.com&su=Заявка%20на%20сайт" class="cta-btn cta-btn-email" target="_blank" rel="noopener">
+        Написать на почту
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Footer ═══ -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <p class="footer-text">© 2026 L3966. Разработка сайтов под ключ.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  // ─── Navigation toggle ───
+  const navToggle = document.getElementById('navToggle');
+  const mainNav = document.getElementById('mainNav');
+  if(navToggle && mainNav){
+    navToggle.addEventListener('click', function(){
+      const isOpen = mainNav.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', isOpen);
+      navToggle.textContent = isOpen ? '✕' : '☰';
+    });
+    mainNav.querySelectorAll('a').forEach(function(link){
+      link.addEventListener('click', function(){
+        mainNav.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded','false');
+        navToggle.textContent = '☰';
+      });
+    });
+  }
+
+  // ─── Smooth scroll ───
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var href = this.getAttribute('href');
+      if(href === '#') return;
+      var target = document.querySelector(href);
+      if(target){
+        e.preventDefault();
+        var offset = 80;
+        var scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        var top = target.getBoundingClientRect().top + scrollY - offset;
+        window.scrollTo({top:top,behavior:'smooth'});
+      }
+    });
+  });
+
+  // ─── Dynamic year ───
+  var yearEl = document.querySelector('.footer .footer-text');
+  if(yearEl){
+    yearEl.textContent = '© ' + new Date().getFullYear() + ' L3966. Разработка сайтов под ключ.';
+  }
+
+})();
+</script>
+</body>
+</html>

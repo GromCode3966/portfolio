@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoMarket — Sneaker Store</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @media (max-width: 767px) { #sidebar { max-height: 260px; overflow-y: auto; } }
+  .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#demoBanner{position:fixed;top:0;left:0;right:0;z-index:9999;background:#24292e;color:#f0f6fc;text-align:center;font-size:11px;padding:3px 0;letter-spacing:.04em;font-family:system-ui,sans-serif;font-weight:500}
+</style>
+</head>
+<body class="min-h-screen bg-neutral-50 text-neutral-900">
+<div id="demoBanner">🖥 Демо-сайт</div>
+
+<!-- ──────────────── HEADER ──────────────── -->
+<header class="sticky top-0 z-30 border-b border-neutral-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
+    <h1 class="text-xl font-black tracking-tight whitespace-nowrap">EcoMarket<span class="text-emerald-600">.</span></h1>
+    <div class="relative ml-auto w-full max-w-xs">
+      <input id="search" type="text" placeholder="Search sneakers…"
+        class="w-full rounded-xl border border-neutral-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-neutral-900">
+      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">🔍</span>
+    </div>
+    <button id="cartBtn" class="relative rounded-xl border border-neutral-200 bg-white px-4 py-2 text-sm font-medium hover:border-neutral-900 whitespace-nowrap">
+      Cart
+      <span id="cartCount" class="absolute -right-2 -top-2 hidden rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white"></span>
+    </button>
+  </div>
+</header>
+
+<!-- ──────────────── BODY ──────────────── -->
+<div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 md:flex-row">
+
+  <!-- SIDEBAR / FILTERS -->
+  <aside id="sidebar" class="w-full shrink-0 space-y-6 md:w-56">
+    <div>
+      <h3 class="mb-2 text-xs font-bold uppercase tracking-wider text-neutral-500">Brand</h3>
+      <div id="brandList" class="space-y-1"></div>
+    </div>
+    <div>
+      <h3 class="mb-2 text-xs font-bold uppercase tracking-wider text-neutral-500">Max price</h3>
+      <input id="priceSlider" type="range" min="100" max="1000" step="50" value="1000" class="w-full accent-neutral-900">
+      <p id="priceLabel" class="mt-1 text-sm text-neutral-600">Up to $1000</p>
+    </div>
+    <div>
+      <h3 class="mb-2 text-xs font-bold uppercase tracking-wider text-neutral-500">Sort</h3>
+      <select id="sortSelect" class="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-sm outline-none">
+        <option value="featured">Featured</option>
+        <option value="price_asc">Price: Low → High</option>
+        <option value="price_desc">Price: High → Low</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <button id="resetBtn" class="w-full rounded-lg border border-neutral-300 py-1.5 text-sm text-neutral-600 hover:border-neutral-900 hover:text-neutral-900">
+      Reset filters
+    </button>
+  </aside>
+
+  <!-- PRODUCT GRID -->
+  <main class="min-w-0 flex-1">
+    <div class="mb-4 flex items-baseline justify-between">
+      <h2 class="text-2xl font-bold">Catalog</h2>
+      <span id="countLabel" class="text-sm text-neutral-500"></span>
+    </div>
+    <div id="grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+  </main>
+</div>
+
+<!-- ──────────────── SIZE MODAL ──────────────── -->
+<div id="sizeModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/50 p-4">
+  <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+    <p id="sizeModalBrand" class="text-xs font-semibold uppercase tracking-wider text-neutral-500"></p>
+    <h3 id="sizeModalName" class="mt-1 text-xl font-bold"></h3>
+    <p id="sizeModalPrice" class="mt-1 text-lg font-semibold text-neutral-700"></p>
+    <p class="mt-4 text-sm font-medium">Select size (EU)</p>
+    <div id="sizeModalSizes" class="mt-2 grid grid-cols-4 gap-2"></div>
+    <button id="sizeModalClose" class="mt-4 w-full text-sm text-neutral-500 hover:text-neutral-900">Cancel</button>
+  </div>
+</div>
+
+<!-- ──────────────── CART DRAWER ──────────────── -->
+<div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/40" data-close-cart></div>
+  <div class="relative ml-auto flex h-full w-full max-w-md flex-col bg-white shadow-xl">
+    <div class="flex items-center justify-between border-b border-neutral-200 p-4">
+      <h2 class="text-lg font-bold">Cart</h2>
+      <button data-close-cart class="text-2xl text-neutral-400 hover:text-neutral-900">×</button>
+    </div>
+    <div id="cartBody" class="flex-1 space-y-3 overflow-y-auto p-4"></div>
+    <div id="cartFooter" class="border-t border-neutral-200 p-4"></div>
+  </div>
+</div>
+
+<!-- ──────────────── CHECKOUT MODAL (demo) ──────────────── -->
+<div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+    <h2 class="text-xl font-bold">Checkout</h2>
+    <p class="mb-4 text-sm text-neutral-500">Review your order</p>
+    <div id="checkoutSummary" class="mb-3 space-y-1 border-y border-neutral-200 py-3"></div>
+    <div class="mb-4 flex justify-between text-lg font-bold"><span>Total</span><span id="checkoutTotal"></span></div>
+    <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+      <strong>Demo mode.</strong> To accept real payments, set <code class="rounded bg-amber-100 px-1">STRIPE_PAYMENT_LINK</code> at the top of the script — or wire a server endpoint.
+    </div>
+    <button id="payBtn" class="mb-2 w-full rounded-xl bg-neutral-900 py-3 font-semibold text-white hover:bg-neutral-700">Simulate payment</button>
+    <button id="closeCheckoutBtn" class="w-full text-sm text-neutral-500 hover:text-neutral-900">Cancel</button>
+  </div>
+</div>
+
+<!-- ──────────────── TOAST ──────────────── -->
+<div id="toast" class="fixed bottom-6 left-1/2 z-[60] hidden -translate-x-1/2 rounded-xl bg-neutral-900 px-5 py-3 text-sm text-white shadow-xl"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIG — set to a Stripe Payment Link to enable real checkout
+// Example: 'https://buy.stripe.com/xxxxx'
+// ═══════════════════════════════════════════════════════════════
+const STRIPE_PAYMENT_LINK = ''
+
+// ═══════════════════════════════════════════════════════════════
+// DATA — 60 sneaker models
+// ═══════════════════════════════════════════════════════════════
+const BRANDS = ['Maison Margiela','Golden Goose','Hide&Jack','Premiata','Philippe Model','Autry','VEJA']
+const SIZES  = [36,37,38,39,40,41,42,43,44,45,46]
+
+const PRODUCTS = [
+  // Maison Margiela (8)
+  {id:'mm-replica',brand:'Maison Margiela',name:'Replica Sneakers',price:450},
+  {id:'mm-future',brand:'Maison Margiela',name:'Future Sneaker',price:590},
+  {id:'mm-future-ht',brand:'Maison Margiela',name:'Future High-Top Blackboard',price:650},
+  {id:'mm-sprinters',brand:'Maison Margiela',name:'Sprinters',price:550},
+  {id:'mm-traveler',brand:'Maison Margiela',name:'Traveler Sneaker',price:520},
+  {id:'mm-tabi',brand:'Maison Margiela',name:'Tabi Sneaker',price:780},
+  // Golden Goose (7)
+  {id:'gg-super-star',brand:'Golden Goose',name:'Super-Star',price:490},
+  {id:'gg-ball-star',brand:'Golden Goose',name:'Ball Star',price:470},
+  {id:'gg-mid-star',brand:'Golden Goose',name:'Mid Star',price:520},
+  {id:'gg-hi-star',brand:'Golden Goose',name:'True Star',price:540},
+  {id:'gg-old-school',brand:'Golden Goose',name:'Old School',price:510},
+  {id:'gg-slide',brand:'Golden Goose',name:'Slide',price:460},
+  {id:'gg-running-sole',brand:'Golden Goose',name:'Marathon Speed',price:530},
+  // Hide&Jack (10)
+  {id:'hj-essence',brand:'Hide&Jack',name:'Essence',price:280},
+  {id:'hj-essence-croco',brand:'Hide&Jack',name:'Essence Croco',price:320},
+  {id:'hj-essence-sky',brand:'Hide&Jack',name:'Essence Sky',price:290},
+  {id:'hj-essence-cloud',brand:'Hide&Jack',name:'Essence Cloud',price:290},
+  {id:'hj-essence-baseball',brand:'Hide&Jack',name:'Essence Baseball',price:300},
+  {id:'hj-essence-tuscany',brand:'Hide&Jack',name:'Essence Tuscany',price:310},
+  {id:'hj-silverstone',brand:'Hide&Jack',name:'Silverstone',price:340},
+  {id:'hj-mini-silverstone',brand:'Hide&Jack',name:'Mini Silverstone',price:320},
+  {id:'hj-running-2000',brand:'Hide&Jack',name:'Running 2000',price:350},
+  {id:'hj-oil',brand:'Hide&Jack',name:'Oil',price:330},
+  // Premiata (10)
+  {id:'pr-mick',brand:'Premiata',name:'Mick',price:350},
+  {id:'pr-lander',brand:'Premiata',name:'Lander',price:330},
+  {id:'pr-lucy',brand:'Premiata',name:'Lucy',price:310},
+  {id:'pr-moerun',brand:'Premiata',name:'Moerun',price:320},
+  {id:'pr-mase',brand:'Premiata',name:'Mase',price:340},
+  {id:'pr-mase25',brand:'Premiata',name:'Mase25',price:360},
+  {id:'pr-steven',brand:'Premiata',name:'Steven',price:330},
+  {id:'pr-beth',brand:'Premiata',name:'Beth',price:300},
+  {id:'pr-conny',brand:'Premiata',name:'Conny',price:320},
+  {id:'pr-sharky',brand:'Premiata',name:'Sharky',price:340},
+  // Philippe Model (9)
+  {id:'pm-prsx',brand:'Philippe Model',name:'PRSX',price:330},
+  {id:'pm-trpx',brand:'Philippe Model',name:'TRPX',price:340},
+  {id:'pm-tropez-21',brand:'Philippe Model',name:'Tropez 2.1',price:310},
+  {id:'pm-tropez-haute',brand:'Philippe Model',name:'Tropez Haute',price:320},
+  {id:'pm-temple',brand:'Philippe Model',name:'Temple',price:340},
+  {id:'pm-antibes',brand:'Philippe Model',name:'Antibes',price:330},
+  {id:'pm-nice',brand:'Philippe Model',name:'Nice',price:320},
+  {id:'pm-blville',brand:'Philippe Model',name:'Blville',price:310},
+  {id:'pm-planche',brand:'Philippe Model',name:'Planche',price:300},
+  // Autry (6)
+  {id:'au-medalist',brand:'Autry',name:'Medalist',price:200},
+  {id:'au-reelwind',brand:'Autry',name:'Reelwind',price:210},
+  {id:'au-windspin',brand:'Autry',name:'Windspin',price:220},
+  {id:'au-dallas',brand:'Autry',name:'Dallas',price:190},
+  {id:'au-clc',brand:'Autry',name:'CLC',price:230},
+  {id:'au-medalist-easeknit',brand:'Autry',name:'Medalist EaseKnit',price:240},
+  // VEJA (10)
+  {id:'ve-campo',brand:'VEJA',name:'Campo',price:170},
+  {id:'ve-v10',brand:'VEJA',name:'V-10',price:180},
+  {id:'ve-v12',brand:'VEJA',name:'V-12',price:190},
+  {id:'ve-v90',brand:'VEJA',name:'V-90',price:195},
+  {id:'ve-esplar',brand:'VEJA',name:'Esplar',price:165},
+  {id:'ve-panenka',brand:'VEJA',name:'Panenka',price:175},
+  {id:'ve-volley',brand:'VEJA',name:'Volley',price:160},
+  {id:'ve-recife',brand:'VEJA',name:'Recife',price:170},
+  {id:'ve-impala',brand:'VEJA',name:'Impala',price:185},
+  {id:'ve-marlin',brand:'VEJA',name:'Marlin',price:190},
+]
+
+const GRADIENTS = {
+  'Maison Margiela':'linear-gradient(135deg,#f5f5f4,#e7e5e4)',
+  'Golden Goose'   :'linear-gradient(135deg,#fef3c7,#fcd34d)',
+  'Hide&Jack'      :'linear-gradient(135deg,#fed7aa,#fdba74)',
+  'Premiata'       :'linear-gradient(135deg,#e0f2fe,#7dd3fc)',
+  'Philippe Model' :'linear-gradient(135deg,#e0e7ff,#a5b4fc)',
+  'Autry'          :'linear-gradient(135deg,#ffe4e6,#fda4af)',
+  'VEJA'           :'linear-gradient(135deg,#d1fae5,#6ee7b7)',
+}
+
+const MM_IMAGES = {
+  'Replica Sneakers':'Replica.webp',
+  'Future Sneaker':'Future.webp',
+  'Future High-Top Blackboard':'Future High.webp',
+  'Sprinters':'Sprinters.webp',
+  'Traveler Sneaker':'Traveler.webp',
+  'Tabi Sneaker':'Tabi.webp',
+}
+
+const GG_IMAGES = {
+  'Super-Star':'Super-Star.jpg',
+  'Ball Star':'Ball Star.webp',
+  'Mid Star':'Mid Star.jpg',
+  'True Star':'True Star.jpg',
+  'Old School':'Old School.jpg',
+  'Slide':'Slide.jpg',
+  'Marathon Speed':'Marathon Speed.jpg',
+}
+
+const HJ_IMAGES = {
+  'Essence':'Essence.webp',
+  'Essence Croco':'Essence Croco.webp',
+  'Essence Sky':'Essence Sky.webp',
+  'Essence Cloud':'Essence Cloud.webp',
+  'Essence Baseball':'Essence Baseball.webp',
+  'Essence Tuscany':'Essence Tuscany.webp',
+  'Silverstone':'Silverstone.webp',
+  'Mini Silverstone':'Mini Silverstone.webp',
+  'Running 2000':'Running 2000.webp',
+  'Oil':'Oil.webp',
+}
+
+const PM_IMAGES = {
+  'Mick':'Mick.jpg',
+  'Lander':'Lander.jpg',
+  'Lucy':'Lucy.jpg',
+  'Moerun':'Moerun.jpg',
+  'Mase':'Mase.jpg',
+  'Mase25':'Mase25.jpg',
+  'Steven':'Steven.jpg',
+  'Beth':'Beth.jpg',
+  'Conny':'Conny.jpg',
+  'Sharky':'Sharky.jpg',
+}
+
+const PH_IMAGES = {
+  'PRSX':'PRSX.webp',
+  'TRPX':'TRPX.webp',
+  'Tropez 2.1':'Tropez 2.1.webp',
+  'Tropez Haute':'Tropez Haute.webp',
+  'Temple':'Temple.webp',
+  'Antibes':'Antibes.webp',
+  'Nice':'Nice.webp',
+  'Blville':'Blville.webp',
+  'Planche':'Planche.webp',
+}
+
+const AU_IMAGES = {
+  'Medalist':'Medalist.webp',
+  'Reelwind':'Reelwind.webp',
+  'Windspin':'Windspin.webp',
+  'Dallas':'Dallas.jpg',
+  'CLC':'CLC.jpg',
+  'Medalist EaseKnit':'Medalist EaseKnit.webp',
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+const state = {
+  cart: [],
+  search: '',
+  brands: new Set(),
+  maxPrice: 1000,
+  sort: 'featured',
+  picking: null,
+}
+
+const $ = id => document.getElementById(id)
+const fmt = n => '$' + n.toLocaleString('en-US')
+
+// ═══════════════════════════════════════════════════════════════
+// PERSISTENCE
+// ═══════════════════════════════════════════════════════════════
+function loadCart() {
+  try { const s = localStorage.getItem('ecomarket-cart'); if (s) state.cart = JSON.parse(s) } catch {}
+}
+function saveCart() {
+  try { localStorage.setItem('ecomarket-cart', JSON.stringify(state.cart)) } catch {}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDERING
+// ═══════════════════════════════════════════════════════════════
+function filtered() {
+  let r = PRODUCTS.filter(p => {
+    if (state.brands.size && !state.brands.has(p.brand)) return false
+    if (p.price > state.maxPrice) return false
+    if (state.search && !`${p.brand} ${p.name}`.toLowerCase().includes(state.search.toLowerCase())) return false
+    return true
+  })
+  if (state.sort === 'price_asc')  r = [...r].sort((a,b) => a.price - b.price)
+  if (state.sort === 'price_desc') r = [...r].sort((a,b) => b.price - a.price)
+  if (state.sort === 'name')       r = [...r].sort((a,b) => a.name.localeCompare(b.name))
+  return r
+}
+
+function renderSidebar() {
+  $('brandList').innerHTML = BRANDS.map(b => `
+    <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-white">
+      <input type="checkbox" data-brand="${b}" ${state.brands.has(b) ? 'checked' : ''} class="accent-neutral-900">
+      <span>${b}</span>
+    </label>
+  `).join('')
+}
+
+function renderGrid() {
+  const items = filtered()
+  $('countLabel').textContent = `${items.length} of ${PRODUCTS.length} models`
+  if (!items.length) {
+    $('grid').innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-neutral-300 p-12 text-center text-neutral-400">No sneakers match your filters.</div>`
+    return
+  }
+  $('grid').innerHTML = items.map(p => `
+    <div class="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-neutral-200 transition hover:shadow-md">
+      <div class="relative flex aspect-square items-center justify-center" style="background:${GRADIENTS[p.brand]}">
+        ${p.brand === 'VEJA'
+          ? `<img src="${p.name.toLowerCase()}.jpg" alt="${p.name}" class="absolute inset-0 h-full w-full object-cover">`
+          : p.brand === 'Maison Margiela'
+          ? `<img src="${MM_IMAGES[p.name]}" alt="${p.name}" class="absolute inset-0 h-full w-full object-cover">`
+          : p.brand === 'Golden Goose'
+          ? `<img src="${GG_IMAGES[p.name]}" alt="${p.name}" class="absolute inset-0 h-full w-full object-cover">`
+          : p.brand === 'Hide&Jack'
+          ? `<img src="${HJ_IMAGES[p.name]}" alt="${p.name}" class="absolute inset-0 h-full w-full object-cover">`
+          : p.brand === 'Premiata'
+          ? `<img src="${PM_IMAGES[p.name]}" alt="${p.name}" class="absolute inset-0 h-full w-full object-cover">`
+          : p.brand === 'Philippe Model'
+          ? `<img src="${PH_IMAGES[p.name]}" alt="${p.name}" class="absolute inset-0 h-full w-full object-cover">`
+          : p.brand === 'Autry'
+          ? `<img src="${AU_IMAGES[p.name]}" alt="${p.name}" class="absolute inset-0 h-full w-full object-cover">`
+          : `<span class="text-6xl opacity-40 select-none">👟</span>`}
+        <span class="absolute left-3 top-3 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-700 backdrop-blur">${p.brand}</span>
+      </div>
+      <div class="flex flex-1 flex-col p-4">
+        <h3 class="line-clamp-1 font-semibold">${p.name}</h3>
+        <p class="mt-1 text-sm text-neutral-500">${p.brand}</p>
+        <div class="mt-auto flex items-center justify-between pt-4">
+          <span class="text-lg font-bold">${fmt(p.price)}</span>
+          <button data-add="${p.id}" class="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-neutral-700">Add to cart</button>
+        </div>
+      </div>
+    </div>
+  `).join('')
+}
+
+function renderCart() {
+  const count = state.cart.reduce((s,i) => s + i.qty, 0)
+  const badge = $('cartCount')
+  badge.textContent = count
+  badge.classList.toggle('hidden', count === 0)
+
+  const body = $('cartBody'), footer = $('cartFooter')
+
+  if (!state.cart.length) {
+    body.innerHTML = `<div class="flex h-full items-center justify-center text-neutral-400">Cart is empty</div>`
+    footer.innerHTML = ''
+    return
+  }
+
+  const total = state.cart.reduce((s,i) => s + i.price * i.qty, 0)
+  body.innerHTML = state.cart.map(item => `
+    <div class="flex gap-3 rounded-xl border border-neutral-200 p-3">
+      <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg" style="background:${GRADIENTS[item.brand]}">
+        <span class="text-2xl opacity-40 select-none">👟</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="text-xs text-neutral-500">${item.brand}</p>
+        <p class="truncate font-medium leading-tight">${item.name}</p>
+        <p class="text-xs text-neutral-500">Size ${item.size}</p>
+        <div class="mt-2 flex items-center justify-between">
+          <div class="flex items-center rounded-lg border border-neutral-300">
+            <button data-qty="${item.id}|${item.size}|${item.qty-1}" class="px-2 text-neutral-600 hover:text-neutral-900">−</button>
+            <span class="px-2 text-sm">${item.qty}</span>
+            <button data-qty="${item.id}|${item.size}|${item.qty+1}" class="px-2 text-neutral-600 hover:text-neutral-900">+</button>
+          </div>
+          <span class="font-semibold">${fmt(item.price * item.qty)}</span>
+        </div>
+      </div>
+      <button data-remove="${item.id}|${item.size}" class="self-start text-xl text-neutral-300 hover:text-red-500">×</button>
+    </div>
+  `).join('')
+  footer.innerHTML = `
+    <div class="mb-3 flex justify-between text-lg font-bold"><span>Total</span><span>${fmt(total)}</span></div>
+    <button id="checkoutBtn" class="w-full rounded-xl bg-neutral-900 py-3 font-semibold text-white transition hover:bg-neutral-700">Checkout</button>
+  `
+  $('checkoutBtn').addEventListener('click', openCheckout)
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SIZE MODAL
+// ═══════════════════════════════════════════════════════════════
+function openSizeModal(product) {
+  state.picking = product
+  $('sizeModalBrand').textContent = product.brand
+  $('sizeModalName').textContent = product.name
+  $('sizeModalPrice').textContent = fmt(product.price)
+  $('sizeModalSizes').innerHTML = SIZES.map(s => `
+    <button data-size="${s}" class="rounded-lg border border-neutral-300 py-2 text-sm font-medium transition hover:border-neutral-900 hover:bg-neutral-900 hover:text-white">${s}</button>
+  `).join('')
+  $('sizeModal').classList.remove('hidden')
+  $('sizeModal').classList.add('flex')
+}
+function closeSizeModal() {
+  state.picking = null
+  $('sizeModal').classList.add('hidden')
+  $('sizeModal').classList.remove('flex')
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CART OPERATIONS
+// ═══════════════════════════════════════════════════════════════
+function addToCart(product, size) {
+  const existing = state.cart.find(i => i.id === product.id && i.size === size)
+  if (existing) existing.qty += 1
+  else state.cart.push({ ...product, size, qty: 1 })
+  saveCart()
+  closeSizeModal()
+  renderCart()
+  toast(`✓ ${product.name} · size ${size} added`)
+}
+function updateQty(id, size, qty) {
+  if (qty <= 0) state.cart = state.cart.filter(i => !(i.id === id && i.size === size))
+  else state.cart = state.cart.map(i => (i.id === id && i.size === size) ? { ...i, qty } : i)
+  saveCart()
+  renderCart()
+}
+function removeItem(id, size) {
+  state.cart = state.cart.filter(i => !(i.id === id && i.size === size))
+  saveCart()
+  renderCart()
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHECKOUT
+// ═══════════════════════════════════════════════════════════════
+function openCheckout() {
+  if (!state.cart.length) return
+
+  // Real Stripe: redirect to Payment Link if configured
+  if (STRIPE_PAYMENT_LINK) {
+    window.location.href = STRIPE_PAYMENT_LINK
+    return
+  }
+
+  // Demo mode
+  const total = state.cart.reduce((s,i) => s + i.price * i.qty, 0)
+  $('checkoutSummary').innerHTML = state.cart.map(i => `
+    <div class="flex justify-between text-sm">
+      <span>${i.name} · ${i.size} × ${i.qty}</span>
+      <span>${fmt(i.price * i.qty)}</span>
+    </div>
+  `).join('')
+  $('checkoutTotal').textContent = fmt(total)
+  $('checkoutModal').classList.remove('hidden')
+  $('checkoutModal').classList.add('flex')
+}
+function closeCheckout() {
+  $('checkoutModal').classList.add('hidden')
+  $('checkoutModal').classList.remove('flex')
+}
+function simulatePayment() {
+  state.cart = []
+  saveCart()
+  renderCart()
+  closeCheckout()
+  $('cartDrawer').classList.add('hidden')
+  toast('✓ Order placed! (demo mode)')
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+let toastTimer
+function toast(msg) {
+  const el = $('toast')
+  el.textContent = msg
+  el.classList.remove('hidden')
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2500)
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BOOTSTRAP
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadCart()
+  renderSidebar()
+  renderGrid()
+  renderCart()
+
+  // Search
+  $('search').addEventListener('input', e => { state.search = e.target.value; renderGrid() })
+
+  // Brand filter
+  $('brandList').addEventListener('change', e => {
+    const b = e.target.dataset.brand
+    if (!b) return
+    e.target.checked ? state.brands.add(b) : state.brands.delete(b)
+    renderGrid()
+  })
+
+  // Price
+  $('priceSlider').addEventListener('input', e => {
+    state.maxPrice = Number(e.target.value)
+    $('priceLabel').textContent = 'Up to ' + fmt(state.maxPrice)
+    renderGrid()
+  })
+
+  // Sort
+  $('sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderGrid() })
+
+  // Reset
+  $('resetBtn').addEventListener('click', () => {
+    state.brands.clear()
+    state.search = ''
+    state.maxPrice = 1000
+    $('search').value = ''
+    $('priceSlider').value = 1000
+    $('priceLabel').textContent = 'Up to $1000'
+    renderSidebar()
+    renderGrid()
+  })
+
+  // Add to cart (grid)
+  $('grid').addEventListener('click', e => {
+    const id = e.target.dataset.add
+    if (!id) return
+    const product = PRODUCTS.find(p => p.id === id)
+    if (product) openSizeModal(product)
+  })
+
+  // Size selection
+  $('sizeModalSizes').addEventListener('click', e => {
+    const size = e.target.dataset.size
+    if (!size || !state.picking) return
+    addToCart(state.picking, Number(size))
+  })
+  $('sizeModalClose').addEventListener('click', closeSizeModal)
+  $('sizeModal').addEventListener('click', e => { if (e.target.id === 'sizeModal') closeSizeModal() })
+
+  // Cart open/close
+  $('cartBtn').addEventListener('click', () => $('cartDrawer').classList.remove('hidden'))
+  document.querySelectorAll('[data-close-cart]').forEach(el => {
+    el.addEventListener('click', () => $('cartDrawer').classList.add('hidden'))
+  })
+
+  // Cart qty / remove (event delegation)
+  $('cartBody').addEventListener('click', e => {
+    const qtyData = e.target.dataset.qty
+    if (qtyData) {
+      const [id, size, qty] = qtyData.split('|')
+      updateQty(id, Number(size), Number(qty))
+      return
+    }
+    const removeData = e.target.dataset.remove
+    if (removeData) {
+      const [id, size] = removeData.split('|')
+      removeItem(id, Number(size))
+    }
+  })
+
+  // Checkout
+  $('payBtn').addEventListener('click', simulatePayment)
+  $('closeCheckoutBtn').addEventListener('click', closeCheckout)
+  $('checkoutModal').addEventListener('click', e => { if (e.target.id === 'checkoutModal') closeCheckout() })
+
+  // ESC closes modals
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeSizeModal()
+      closeCheckout()
+      $('cartDrawer').classList.add('hidden')
+    }
+  })
+})
+</script>
+</body>
+</html>
